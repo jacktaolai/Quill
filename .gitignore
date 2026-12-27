@@ -1,0 +1,16 @@
+# Local configuration and keys
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.key
+*.mobileprovision
+
+# Swift build products and release files
+.build/
+*.app/
+*.dSYM/
+*.zip
+*.dmg
+.DS_Store
