@@ -1,0 +1,24 @@
+Quill  ·  在 Mac 上写英文
+
+把整个 Quill 文件夹移到个人目录下常用的位置，再打开里面的 Quill.app。
+应用常驻菜单栏，点铅笔图标或按 Control + Option + W 可以打开主窗口。
+
+先试一句
+把 “I want use English to write 提示词.” 放进主窗口。
+绿色高亮是改动，点下面的建议可以逐条撤回。
+
+想在其他应用里直接写
+在“系统设置 → 隐私与安全性”里给 Quill 辅助功能权限。
+回到原来的输入框，写一两句英文。等建议出现，再点“替换原文”。
+在聊天软件里，回车仍然可能发送消息。
+
+想用 DeepSeek
+在 Quill 设置里点“编辑 .env…”，把自己的 API 密钥填到 DEEPSEEK_API_KEY= 后面，保存。
+开启后，符合条件的新输入会在停笔时自动发给 DeepSeek，按 API 用量计费。
+要输入敏感内容，请先暂停自动批改。不要把配置过的文件夹分享给别人。
+
+安装、权限和隐私说明
+https://github.com/jacktaolai/Quill
+
+遇到问题
+https://github.com/jacktaolai/Quill/issues
