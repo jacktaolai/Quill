@@ -20,7 +20,7 @@ git archive "$commit" | tar -x -C "$stage"
     done
     mkdir Quill
     mv Quill.app Quill/
-    cp docs/FirstRun.txt "Quill/使用说明.txt"
+    cp docs/FirstRun.txt "Quill/README.txt"
     COPYFILE_DISABLE=1 /usr/bin/zip -q -X -r "$name" Quill
     unzip -tq "$name"
     shasum -a 256 "$name" > "$name.sha256"
