@@ -15,7 +15,9 @@ git archive "$commit" | tar -x -C "$stage"
     name="Quill-$version-macOS-universal.zip"
     ./build.command --universal
     codesign --verify --deep --strict Quill.app
-    xcrun lipo Quill.app/Contents/MacOS/Quill -verify_arch arm64 x86_64
+    for arch in arm64 x86_64; do
+        xcrun lipo Quill.app/Contents/MacOS/Quill -verify_arch "$arch"
+    done
     mkdir Quill
     mv Quill.app Quill/
     cp docs/FirstRun.txt "Quill/使用说明.txt"
