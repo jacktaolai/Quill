@@ -3,6 +3,15 @@ import AppKit
 extension App {
     func smoke() {
         RangeTests.run()
+        let rect = NSRect(x: 100, y: 500, width: 382, height: 146)
+        let display = NSRect(x: 0, y: 0, width: 1024, height: 768)
+        let larger = FloatingPanel.resized(rect, by: NSPoint(x: 120, y: -80), minimum: bubble.minimumPanelSize, screen: display)
+        precondition(larger.maxY == rect.maxY && larger.minX == rect.minX && larger.size == NSSize(width: 502, height: 226))
+        let smaller = FloatingPanel.resized(rect, by: NSPoint(x: -600, y: 500), minimum: bubble.minimumPanelSize, screen: display)
+        precondition(smaller.size == NSSize(width: 350, height: 142))
+        let huge = FloatingPanel.resized(rect, by: NSPoint(x: 1000, y: -1000), minimum: bubble.minimumPanelSize, screen: display)
+        precondition(huge.maxX == display.maxX && huge.minY == display.minY)
+        print("PASS resize direction, minimum size and screen constraints")
         state.miniature = true
         state.online = false
         state.auto = true
@@ -86,6 +95,15 @@ extension App {
             let image = view.bitmapImageRepForCachingDisplay(in: view.bounds)!
             view.cacheDisplay(in: view.bounds, to: image)
             try! image.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: ".build/Live.png"))
+            // A stale target must stay in the suggestion panel. Using our own
+            // application object as a text control deliberately fails verification.
+            live.target = Target(app: NSRunningApplication.current,
+                                 element: AXUIElementCreateApplication(ProcessInfo.processInfo.processIdentifier),
+                                 range: CFRange(location: 0, length: 0), text: live.source)
+            live.finish(original: false)
+            for _ in 0..<30 where live.writing { try! await Task.sleep(for: .milliseconds(50)) }
+            precondition(live.offerCopy && bubble.isVisible && !panel.isVisible && live.ready && live.target == nil)
+            print("PASS failed write stays inline with a copy action")
             follower.clear()
             precondition(!bubble.isVisible && live.empty)
             print("PASS language/sensitive filters, non-activating live panel, preview and dismissal")

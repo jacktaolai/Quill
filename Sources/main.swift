@@ -71,7 +71,6 @@ final class App: NSObject, NSApplicationDelegate {
         panel.center()
         setupMini()
         state.dismiss = { [weak self] in self?.hideMain() }
-        state.minimize = { [weak self] in self?.hideMain() }
         state.visibility = { [weak self] in self?.syncMini() }
         state.reopen = { [weak self] in self?.present() }
         state.completed = { [weak self] in self?.follower.refresh(recoverPrefix: false) }
@@ -151,7 +150,6 @@ final class App: NSObject, NSApplicationDelegate {
         bubble.contentView = overlay
         live.dismiss = { [weak self] in self?.bubble.orderOut(nil) }
         live.completed = { [weak self] in self?.follower.refresh(recoverPrefix: false) }
-        live.reopen = { [weak self] in self?.expandLive(failed: true) }
         if !testing { follower.begin() }
     }
 
@@ -161,14 +159,13 @@ final class App: NSObject, NSApplicationDelegate {
         follower.refresh(recoverPrefix: false)
     }
 
-    func expandLive(failed: Bool = false) {
+    func expandLive() {
         if live.following {
             state.start()
             state.target = live.target
             state.source = live.source
             state.review = live.review
             if live.busy { state.update(immediate: true, manual: true) }
-            if failed { state.show("位置已改变，请手动复制") }
         }
         present()
     }

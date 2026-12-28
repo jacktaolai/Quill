@@ -18,6 +18,7 @@ final class Workspace: ObservableObject {
     @Published var shortcut = true
     @Published var focus = 0
     @Published var writing = false
+    @Published var offerCopy = false
     @Published var online = !UserDefaults.standard.bool(forKey: "offline")
     @Published var auto = !UserDefaults.standard.bool(forKey: "manual")
     @Published var miniature = UserDefaults.standard.bool(forKey: "showManualMini") {
@@ -35,7 +36,6 @@ final class Workspace: ObservableObject {
         }
     }
     var completed: () -> Void = {}
-    var minimize: () -> Void = {}
     var visibility: () -> Void = {}
     var dismiss: () -> Void = {}
     var reopen: () -> Void = {}
@@ -86,6 +86,7 @@ final class Workspace: ObservableObject {
 
     func update(immediate: Bool = false, manual: Bool = false) {
         task?.cancel()
+        offerCopy = false
         awaitingCommit = false
         ignored = []
         review = nil
@@ -165,18 +166,24 @@ final class Workspace: ObservableObject {
         let text = original ? source : output
         guard let target else { copy(text); return }
         writing = true
-        dismiss()
+        let inline = following || compactActive
+        if !inline { dismiss() }
         Task {
             let success = await target.write(text)
             writing = false
             self.target = nil
             if success {
+                if following { dismiss() }
                 following = false
                 edit("")
                 completed()
             } else {
-                reopen()
-                show("位置已改变或无法写入，请手动复制")
+                if inline {
+                    offerCopy = true
+                } else {
+                    reopen()
+                }
+                show("未能确认写入，请核对原文")
             }
         }
     }

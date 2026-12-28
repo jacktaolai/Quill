@@ -2,7 +2,11 @@ import AppKit
 import SwiftUI
 
 @MainActor
-final class MiniPanel: NSPanel {
+final class MiniPanel: FloatingPanel {
+    override var minimumPanelSize: NSSize { NSSize(width: 330, height: 156) }
+    override var sizeKey: String { "QuillManualSize" }
+    override var canStretchVertically: Bool { frame.height > 54 }
+    override var dragRegion: NSRect { NSRect(x: 0, y: frame.height - 54, width: 46, height: 54) }
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
     weak var state: Workspace?
@@ -15,10 +19,11 @@ final class MiniPanel: NSPanel {
         super.init(contentRect: NSRect(origin: .zero, size: size),
                    styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         title = "Quill 随写"
+        minSize = NSSize(width: 330, height: 54)
         backgroundColor = .clear
         isOpaque = false
         hasShadow = true
-        isMovableByWindowBackground = true
+        isMovableByWindowBackground = false
         isReleasedWhenClosed = false
         hidesOnDeactivate = false
         level = .floating
@@ -30,7 +35,9 @@ final class MiniPanel: NSPanel {
 
     func resize(expanded: Bool) {
         var rect = frame
-        rect.size.height = expanded ? 164 : 54
+        let preferred = savedSize(defaults: NSSize(width: 350, height: 164), minimum: NSSize(width: 330, height: 156))
+        rect.size = NSSize(width: preferred.width, height: expanded ? preferred.height : 54)
+        minSize = NSSize(width: 330, height: expanded ? 156 : 54)
         if let area = screen?.visibleFrame {
             rect.origin.y = max(area.minY, min(rect.origin.y, area.maxY - rect.height))
             rect.origin.x = max(area.minX, min(rect.origin.x, area.maxX - rect.width))
@@ -43,11 +50,7 @@ final class MiniPanel: NSPanel {
     override func sendEvent(_ event: NSEvent) {
         if event.type == .leftMouseDown {
             let point = event.locationInWindow
-            if point.x < 46 && point.y > frame.height - 54 {
-                performDrag(with: event)
-                return
-            }
-            if point.x >= 46 && point.x < 265 && point.y > frame.height - 62 {
+            if point.x >= 46 && point.x < frame.width - 85 && point.y > frame.height - 62 {
                 onInput()
             }
         }
@@ -114,7 +117,7 @@ struct MiniView: View {
                     }
                     HStack(spacing: 8) {
                         Button(action: expand) {
-                            Label(state.message.isEmpty ? status : state.message, systemImage: "sparkles")
+                            Label(state.message.isEmpty ? (state.offerCopy ? "未确认写入" : status) : state.message, systemImage: "sparkles")
                                 .foregroundStyle(Color.pine).lineLimit(1)
                         }.buttonStyle(.plain)
                         Spacer(minLength: 0)
@@ -135,6 +138,7 @@ struct MiniView: View {
         .foregroundStyle(Color.ink).background(Color.card)
         .clipShape(RoundedRectangle(cornerRadius: 18))
         .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(Color.line))
+        .overlay(alignment: .bottomTrailing) { ResizeGrip() }
         .disabled(state.writing)
     }
 

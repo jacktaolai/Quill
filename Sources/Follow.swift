@@ -290,7 +290,8 @@ final class FollowInput {
     }
 
     private func changed() {
-        guard let field, let application, application.isActive, enabled(), !live.writing,
+        guard !live.writing else { return }
+        guard let field, let application, application.isActive, enabled(),
               var candidate = run, let range = selection(field), range.location >= 0,
               let count = attribute(field, kAXNumberOfCharactersAttribute) as? Int else { clear(); return }
         let unchanged = count == candidate.count && range.location == candidate.caret && range.length == candidate.selected
