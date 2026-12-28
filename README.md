@@ -3,7 +3,7 @@
   <h1>Quill</h1>
   <p><strong>在 Mac 上写英文，卡壳了就夹句中文。</strong></p>
   <p>
-    <a href="https://github.com/jacktaolai/Quill/releases/download/v1.0.0/Quill-1.0.0-macOS-universal.zip"><strong>下载 Mac 版 ↓</strong></a>
+    <a href="https://github.com/jacktaolai/Quill/releases/download/v1.0.1/Quill-1.0.1-macOS-universal.zip"><strong>下载 Mac 版 ↓</strong></a>
     &nbsp; · &nbsp; <a href="https://github.com/jacktaolai/Quill/releases">版本记录</a>
     &nbsp; · &nbsp; <a href="https://github.com/jacktaolai/Quill/issues">反馈问题</a>
   </p>
@@ -37,7 +37,7 @@
 
 ## 先试一句
 
-1. 下载上面的 ZIP，解压后把整个 **Quill** 文件夹放到个人目录下，再打开里面的 **Quill.app**。菜单栏会多一支铅笔。
+1. 下载上面的 ZIP，解压后把整个 **Quill** 文件夹放到个人目录下，再打开里面的 **Quill.app**。菜单栏会多一支铅笔。如果 macOS 询问是否允许访问所在文件夹，Quill 需要这项权限来读取旁边的 `.env`。你也可以先用本地检查。
 2. 点铅笔，或按 <kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>W</kbd>，在主窗口点「试用示例」。这一步不用密钥，也不用给权限。
 3. 想看为什么改？点「对照」。不想接受某一条？点一下那行的勾，看看整句读起来怎么样。
 

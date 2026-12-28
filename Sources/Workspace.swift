@@ -13,7 +13,7 @@ final class Workspace: ObservableObject {
     @Published var target: Target?
     @Published var mode = Mode.fix
     @Published var demo = false
-    @Published var keyReady = Config().ready
+    @Published var keyReady = false
     @Published var permission = AXIsProcessTrusted()
     @Published var shortcut = true
     @Published var focus = 0
@@ -41,7 +41,8 @@ final class Workspace: ObservableObject {
     var reopen: () -> Void = {}
     private var task: Task<Void, Never>?
     private var notice: Task<Void, Never>?
-    private var config = Config()
+    private var config = Config("")
+    private var configLoad: Task<Void, Never>?
     var cloud: Bool { keyReady && online }
     var ready: Bool { review != nil && !awaitingCommit && !busy && !output.isEmpty }
     var output: String { review?.output(skipping: ignored) ?? "" }
@@ -61,12 +62,26 @@ final class Workspace: ObservableObject {
 
     func reload() {
         permission = AXIsProcessTrusted()
-        let new = Config()
-        if new.key != config.key || new.model != config.model {
-            config = new
-            keyReady = config.ready
-            if !cloud { mode = .fix }
-            update(immediate: true)
+        guard configLoad == nil else { return }
+        // macOS can wait for permission to access Desktop or Downloads.
+        // Keep the menu bar and the offline editor usable during that wait.
+        configLoad = Task { [weak self] in
+            let new = await Task.detached(priority: .utility) { Config() }.value
+            guard let self else { return }
+            self.configLoad = nil
+            guard new.key != self.config.key || new.model != self.config.model else { return }
+            let wasReady = self.keyReady
+            self.config = new
+            self.keyReady = new.ready
+            if !self.cloud { self.mode = .fix }
+            // Do not silently upload a local draft when permission arrives.
+            if !self.empty && !self.awaitingCommit && !self.writing && !self.demo {
+                if !wasReady && self.cloud {
+                    self.show("已读取密钥，按 ⌘R 重新批改")
+                } else {
+                    self.update(immediate: true)
+                }
+            }
         }
     }
 
@@ -197,14 +212,27 @@ final class Workspace: ObservableObject {
     }
 
     func openConfig() {
-        if !FileManager.default.fileExists(atPath: Config.url.path) {
-            let data = Data("DEEPSEEK_API_KEY=\nDEEPSEEK_MODEL=deepseek-flash\n".utf8)
-            if !FileManager.default.createFile(atPath: Config.url.path, contents: data, attributes: [.posixPermissions: 0o600]) {
-                show("无法创建 .env，请检查文件夹权限")
+        Task {
+            let accessible = await Task.detached(priority: .userInitiated) {
+                let url = Config.url
+                if FileManager.default.fileExists(atPath: url.path) {
+                    return FileManager.default.isReadableFile(atPath: url.path)
+                }
+                let data = Data("DEEPSEEK_API_KEY=\nDEEPSEEK_MODEL=deepseek-flash\n".utf8)
+                do {
+                    try data.write(to: url, options: .withoutOverwriting)
+                    try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
+                    return true
+                } catch { return false }
+            }.value
+            guard accessible else {
+                show("无法打开 .env，请检查文件夹权限")
                 return
             }
+            do {
+                _ = try await NSWorkspace.shared.open([Config.url], withApplicationAt: URL(fileURLWithPath: "/System/Applications/TextEdit.app"),
+                    configuration: NSWorkspace.OpenConfiguration())
+            } catch { show("无法用文本编辑打开 .env") }
         }
-        NSWorkspace.shared.open([Config.url], withApplicationAt: URL(fileURLWithPath: "/System/Applications/TextEdit.app"),
-            configuration: NSWorkspace.OpenConfiguration())
     }
 }
