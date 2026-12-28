@@ -18,7 +18,15 @@
 
 > this is a good des(听起来很好怎么说)
 
-Quill 会在光标旁给出 **That sounds good.** 点「替换原文」，连同括号一起换掉。觉得原来的说法更合适，点「保留原文」就行。
+<p align="center">
+  <img src="docs/images/suggestion.png" width="382" alt="光标旁的小窗建议 That sounds good.，可以保留或替换原文。">
+</p>
+
+点「替换原文」，连同括号一起换掉。觉得原来的说法更合适，就点「保留原文」。挡住下一行了？拖住小窗顶部把它挪开，拉右下角可以调大小。
+
+## 想看具体改了什么？
+
+点小窗右上角的展开箭头。原文下的虚线和建议里的高亮能一一对上，下面还有中文解释。
 
 <p align="center">
   <picture>
@@ -74,7 +82,7 @@ DEEPSEEK_MODEL=deepseek-flash
 
 部分系统会把权限列在 **System & App Protection Override** 里。点左下角的 ＋，从 Recently Requested 里选 Quill。更新或移动应用后，如果重启仍无效，可以移除旧记录，再用 Choose App… 选择现在的 Quill.app。
 
-有些网页和自绘输入框不提供文字范围。遇到这种情况，选中文字按 <kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>W</kbd>，或者直接复制到主窗口。部分应用需要通过粘贴写回，这时剪贴板会留下确认的文字。
+有些网页和自绘输入框不提供文字范围。遇到这种情况，选中文字按 <kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>W</kbd>，或者直接复制到主窗口。如果看到「未确认写入」，先看一眼原输入框，文字没变再点「复制建议」手动粘贴。部分应用需要通过粘贴写回，这时剪贴板会留下确认的文字。
 
 </details>
 
